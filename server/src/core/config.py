@@ -1,0 +1,1 @@
+# Load environment variables and application settings

@@ -1,0 +1,1 @@
+# Coordinates retrieval, prompt construction and LLM generation

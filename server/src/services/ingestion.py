@@ -1,0 +1,1 @@
+# Coordinates transcript extraction, chunking, embedding and storage
