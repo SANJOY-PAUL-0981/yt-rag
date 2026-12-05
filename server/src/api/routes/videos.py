@@ -12,4 +12,8 @@ class TranscriptRequest(BaseModel):
 
 @router.post("/transcript")
 def transcript(request: TranscriptRequest):
-    return get_transcript(request.url)
+    data = get_transcript(request.url)
+    return {
+        "message": "Transcription generated",
+        "data": data
+    }

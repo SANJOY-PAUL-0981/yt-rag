@@ -18,8 +18,8 @@ class Settings(BaseSettings):
     YT_RAPID_API_HOST: str
 
     #RAG Config
-    CHUNK_SIZE: int = 500
-    CHUNK_OVERLAP: int = 100
+    # CHUNK_SIZE: int = 500
+    # CHUNK_OVERLAP: int = 100
     TOP_K: int = 3
 
     #Application
