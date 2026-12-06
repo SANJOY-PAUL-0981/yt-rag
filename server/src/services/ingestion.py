@@ -1,6 +1,7 @@
 # Coordinates transcript extraction, chunking, embedding and storage
 import re
 
+from src.core import logger
 from src.ingestion.chunker import chunk_transcript
 from src.ingestion.embeddings import embed_texts, embedding_dimension
 from src.ingestion.transcript import get_transcript
@@ -15,12 +16,30 @@ def _video_id(url):
 
 
 def ingest_video(url):
-    response = get_transcript(url)
-    chunks = chunk_transcript(response["transcript"])
-    vectors = embed_texts([chunk["text"] for chunk in chunks])
+    try:
+        video_id = _video_id(url)
+        client = qdrant.get_client()
+        if qdrant.video_exists(client, video_id, COLLECTION_NAME):
+            logger.info("Video %s already ingested; skipping", video_id)
+            return 0
 
-    client = qdrant.get_client()
-    qdrant.ensure_collection(client, embedding_dimension(), COLLECTION_NAME)
-    qdrant.upsert_chunks(client, _video_id(url), chunks, vectors, COLLECTION_NAME)
+        response = get_transcript(url)
+        if not response.get("success"):
+            logger.error("Transcript failed for %s: %s", url, response.get("error"))
+            return 0
 
-    return len(chunks)
+        segments = response.get("transcript") or []
+        if not segments:
+            logger.warning("No transcript segments for %s", url)
+            return 0
+
+        chunks = chunk_transcript(segments)
+        vectors = embed_texts([chunk["text"] for chunk in chunks])
+
+        qdrant.ensure_collection(client, embedding_dimension(), COLLECTION_NAME)
+        qdrant.upsert_chunks(client, video_id, chunks, vectors, COLLECTION_NAME)
+
+        return len(chunks)
+    except Exception:
+        logger.exception("Ingestion failed for %s", url)
+        return 0

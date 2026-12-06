@@ -1,12 +1,3 @@
-"""
-qdrant.py handles:
-- Creating collections.
-- Inserting embeddings.
-- Searching similar vectors.
-- Deleting video-related vectors.
-- Managing payload metadata.
-"""
-
 import uuid
 
 from qdrant_client import QdrantClient, models
@@ -39,6 +30,26 @@ def ensure_collection(client, vector_size, collection_name=COLLECTION_NAME):
         )
 
 
+def _video_filter(video_id):
+    return models.Filter(
+        must=[
+            models.FieldCondition(
+                key="video_id",
+                match=models.MatchValue(value=video_id),
+            )
+        ]
+    )
+
+
+def video_exists(client, video_id, collection_name=COLLECTION_NAME):
+    if not client.collection_exists(collection_name):
+        return False
+    return client.count(
+        collection_name=collection_name,
+        count_filter=_video_filter(video_id),
+    ).count > 0
+
+
 def upsert_chunks(client, video_id, chunks, vectors, collection_name=COLLECTION_NAME):
     points = [
         models.PointStruct(
@@ -58,10 +69,11 @@ def upsert_chunks(client, video_id, chunks, vectors, collection_name=COLLECTION_
     return len(points)
 
 
-def search(client, vector, top_k, collection_name=COLLECTION_NAME):
+def search(client, vector, top_k, video_id=None, collection_name=COLLECTION_NAME):
     return client.query_points(
         collection_name=collection_name,
         query=vector,
+        query_filter=_video_filter(video_id) if video_id else None,
         limit=top_k,
         with_payload=True,
     ).points
@@ -70,14 +82,5 @@ def search(client, vector, top_k, collection_name=COLLECTION_NAME):
 def delete_video(client, video_id, collection_name=COLLECTION_NAME):
     client.delete(
         collection_name=collection_name,
-        points_selector=models.FilterSelector(
-            filter=models.Filter(
-                must=[
-                    models.FieldCondition(
-                        key="video_id",
-                        match=models.MatchValue(value=video_id),
-                    )
-                ]
-            )
-        ),
+        points_selector=models.FilterSelector(filter=_video_filter(video_id)),
     )

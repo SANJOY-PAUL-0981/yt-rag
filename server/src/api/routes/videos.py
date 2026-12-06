@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 from pydantic import BaseModel
 
-from src.ingestion.transcript import get_transcript
+from src.services.ingestion import ingest_video
 
 router = APIRouter()
 
@@ -10,10 +10,10 @@ class TranscriptRequest(BaseModel):
     url: str
 
 
-@router.post("/transcript")
-def transcript(request: TranscriptRequest):
-    data = get_transcript(request.url)
+@router.post("/ingest_video")
+def ingest(request: TranscriptRequest):
+    ingestion_chunks = ingest_video(request.url)
     return {
         "message": "Transcription generated",
-        "data": data
+        "chunks": ingestion_chunks
     }
