@@ -15,31 +15,39 @@ def _video_id(url):
     return match.group(1) if match else url
 
 
-def ingest_video(url):
+def ingest_video(url, user_id):
+    """Ingest a video as the user's single chat, replacing any previous one."""
+    video_id = _video_id(url)
+    result = {"ok": False, "chunks": 0, "video_id": video_id}
+
     try:
-        video_id = _video_id(url)
         client = qdrant.get_client()
-        if qdrant.video_exists(client, video_id, COLLECTION_NAME):
-            logger.info("Video %s already ingested; skipping", video_id)
-            return 0
+        if qdrant.video_exists(client, video_id, user_id, COLLECTION_NAME):
+            logger.info("Video %s already ingested for user %s", video_id, user_id)
+            result["ok"] = True
+            return result
 
         response = get_transcript(url)
         if not response.get("success"):
             logger.error("Transcript failed for %s: %s", url, response.get("error"))
-            return 0
+            return result
 
         segments = response.get("transcript") or []
         if not segments:
             logger.warning("No transcript segments for %s", url)
-            return 0
+            return result
 
         chunks = chunk_transcript(segments)
         vectors = embed_texts([chunk["text"] for chunk in chunks])
 
         qdrant.ensure_collection(client, embedding_dimension(), COLLECTION_NAME)
-        qdrant.upsert_chunks(client, video_id, chunks, vectors, COLLECTION_NAME)
+        # One chat per user: drop chunks from the previous video before storing.
+        qdrant.delete_user_chunks(client, user_id, COLLECTION_NAME)
+        qdrant.upsert_chunks(client, video_id, chunks, vectors, user_id, COLLECTION_NAME)
 
-        return len(chunks)
+        result["ok"] = True
+        result["chunks"] = len(chunks)
+        return result
     except Exception:
         logger.exception("Ingestion failed for %s", url)
-        return 0
+        return result

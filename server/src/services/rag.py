@@ -36,9 +36,9 @@ def ask_llm(context: str, question: str):
         return ""
 
 
-def rag(question: str, video_id: str):
+def rag(question: str, video_id: str, user_id: str):
     try:
-        chunks = retrieve(question, video_id)
+        chunks = retrieve(question, video_id, user_id)
         if not chunks:
             return {
                 "answer": "No relevant transcript found for this video.",
