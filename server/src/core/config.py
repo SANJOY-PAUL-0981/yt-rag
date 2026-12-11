@@ -34,4 +34,5 @@ class Settings(BaseSettings):
         extra="ignore"
     )
 
-settings = Settings()
+# pydantic-settings fills required fields from .env at runtime; pyright can't see that.
+settings = Settings()  # type: ignore[call-arg]

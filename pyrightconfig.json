@@ -1,0 +1,6 @@
+{
+  "extraPaths": ["server"],
+  "venvPath": "server",
+  "venv": ".venv",
+  "pythonVersion": "3.14"
+}
