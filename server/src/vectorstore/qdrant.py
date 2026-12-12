@@ -8,7 +8,7 @@ COLLECTION_NAME = "youtube_transcripts"
 
 
 def get_client():
-    return QdrantClient(url=settings.QDRANT_URL, api_key=settings.QDRANT_API_KEY)
+    return QdrantClient(url=settings.QDRANT_URL, api_key=settings.QDRANT_API_KEY, timeout=60)
 
 
 def ensure_payload_indexes(client, collection_name=COLLECTION_NAME):
