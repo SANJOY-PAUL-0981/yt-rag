@@ -18,17 +18,17 @@ const Auth = () => {
   }
 
   return (
-    <SafeAreaView>
+    <SafeAreaView style={{ flex: 1 }}>
 
       {
         authFormState == "login" ?
-          <View>
+          <View className='flex-1 bg-white dark:bg-neutral-950 px-5 pt-16'>
             <Login />
 
-            <Text>
+            <Text className='mt-8 text-sm text-neutral-500 dark:text-neutral-400'>
               Don't have an account?{' '}
               <Text
-                style={{ color: 'blue' }}
+                className='font-semibold text-blue-600 dark:text-blue-400'
                 onPress={handleAuthState}
               >
                 Sign up
@@ -36,13 +36,13 @@ const Auth = () => {
             </Text>
           </View>
           :
-          <View>
+          <View className='flex-1 bg-white dark:bg-neutral-950 px-5 pt-16'>
             <Signup />
 
-            <Text>
+            <Text className='mt-8 text-sm text-neutral-500 dark:text-neutral-400'>
               Already have an account?{' '}
               <Text
-                style={{ color: 'blue' }}
+                className='font-semibold text-blue-600 dark:text-blue-400'
                 onPress={handleAuthState}
               >
                 LogIn

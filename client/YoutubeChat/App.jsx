@@ -7,19 +7,26 @@ import { NavigationContainer } from '@react-navigation/native';
 
 import Auth from "./src/screens/Auth"
 import Chat from "./src/screens/Chat"
+import { AuthProvider, useAuth } from "./src/context/AuthContext"
 
 const Stack = createNativeStackNavigator();
 
 const StackNavigator = () => {
+  const { user, ready } = useAuth()
+
+  if (!ready) return null
+
   return (
-    <Stack.Navigator>
+    <Stack.Navigator initialRouteName={user ? 'Chat' : 'Auth'}>
       <Stack.Screen
         name="Auth"
-        component={Auth} />
+        component={Auth}
+        options={{headerShown: false}} />
 
       <Stack.Screen
         name="Chat"
-        component={Chat} />
+        component={Chat}
+        options={{headerShown: false}} />
     </Stack.Navigator>
   );
 }
@@ -29,9 +36,11 @@ const StackNavigator = () => {
 const App = () => {
   return (
     <SafeAreaProvider>
-      <NavigationContainer>
-        <StackNavigator />
-      </NavigationContainer>
+      <AuthProvider>
+        <NavigationContainer>
+          <StackNavigator />
+        </NavigationContainer>
+      </AuthProvider>
     </SafeAreaProvider>
   );
 };
