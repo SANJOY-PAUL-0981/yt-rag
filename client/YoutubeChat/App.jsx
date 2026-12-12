@@ -1,5 +1,6 @@
 import './global.css';
 import React from 'react';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { NavigationContainer } from '@react-navigation/native';
@@ -12,17 +13,26 @@ const Stack = createNativeStackNavigator();
 const StackNavigator = () => {
   return (
     <Stack.Navigator>
-      <Stack.Screen name="Auth" component={Auth} />
-      <Stack.Screen name="Chat" component={Chat} />
+      <Stack.Screen
+        name="Auth"
+        component={Auth} />
+
+      <Stack.Screen
+        name="Chat"
+        component={Chat} />
     </Stack.Navigator>
   );
 }
 
+
+
 const App = () => {
   return (
-    <NavigationContainer>
-      <StackNavigator />
-    </NavigationContainer>
+    <SafeAreaProvider>
+      <NavigationContainer>
+        <StackNavigator />
+      </NavigationContainer>
+    </SafeAreaProvider>
   );
 };
 
